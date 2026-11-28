@@ -90,7 +90,7 @@ git push --follow-tags
 - 安装脚本不会运行（magpie 用 `bun add` 且不跑 install scripts），所以**不要依赖 postinstall 构建**；
 - 没有这个文件的老包，手动发：`npm publish --access public`。
 
-**认证、Trusted Publisher、首版、dist-tag、发错了怎么救、404/403/ENEEDAUTH 怎么反查**——这些是 npm 账号侧的事，不在这里重复，看 `npm-package-manager` 技能。magpie 这边只需记住两条：社区仓库推 `main` 就发，自己的仓库打 tag 就发。
+**认证、Trusted Publisher、首版、dist-tag、发错了怎么救、404/403/ENEEDAUTH 怎么反查**——这些是 npm 账号侧的事，不在这里重复，看 `magpie-plugin-npm` 技能。magpie 这边只需记住两条：社区仓库推 `main` 就发，自己的仓库打 tag 就发。
 
 ## 5. 让用户找到它
 

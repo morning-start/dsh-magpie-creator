@@ -76,7 +76,7 @@ Magpie 模式会：
 | `magpie-plugin-sandbox` | 在沙箱里测，不碰用户的 magpie |
 | `magpie-plugin-debug` | 装不上 / 不生效 / 登录失败 / 页白屏 |
 | `magpie-plugin-release` | 发版、`magpie://` 链接、registry.json、GitHub 标签 |
-| `npm-package-manager` | npm 账号侧：Trusted Publisher、token 与 OIDC、dist-tag、deprecate、404/403/ENEEDAUTH 反查 |
+| `magpie-plugin-npm` | npm 账号侧：Trusted Publisher、token 与 OIDC、dist-tag、deprecate、404/403/ENEEDAUTH 反查 |
 
 ## 模板
 

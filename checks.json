@@ -167,8 +167,8 @@
     {
       "id": "skills-npm",
       "type": "frontmatter-name",
-      "path": "skills/npm-package-manager/SKILL.md",
-      "equals": "npm-package-manager"
+      "path": "skills/magpie-plugin-npm/SKILL.md",
+      "equals": "magpie-plugin-npm"
     },
     {
       "id": "lib-logs-nothing",
