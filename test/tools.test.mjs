@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, describe, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { apply, inject, name } from '../tools/index.js'
+import { apply, inject, name } from '../index.js'
 
 // The first version of this plugin forgot `inject`, and Cordis reported the
 // whole Magpie preset broken ("cannot get property \"tools\" without inject"),

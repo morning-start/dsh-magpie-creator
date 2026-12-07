@@ -1,11 +1,15 @@
 # dsh-magpie-creator — bundle patch layer.
 #
-# This layer does exactly two things:
+# This layer does exactly one thing: it declares a new agent preset, `magpie`
+# ("Magpie mode"), whose plugin list is a copy of the shipped Creator-mode
+# preset (`preset-cordis`) plus this bundle's tools and skills.
 #
-#   1. inserts one Host row for the bundle itself (registers nothing today), and
-#   2. declares a new agent preset, `magpie` ("Magpie mode"), whose plugin list
-#      is a copy of the shipped Creator-mode preset (`preset-cordis`) plus this
-#      bundle's tools and skills.
+# There is deliberately NO Host-level row. A Host row is activated in every
+# mode, and this bundle must load in Magpie mode only; every capability it
+# ships (the seven tools, the nine skills) is mounted inside `preset-magpie`
+# above, so no other preset composes anything from this package. The bundle is
+# still recognised as installed through `dsh.bundle.patch` in package.json —
+# that, not a patch row, is what Plugin Manager reads.
 #
 # Every other preset is untouched: standard, ptc, minimal, data-analysis and the
 # shipped `cordis` declaration are neither patched nor restated, so this bundle
@@ -20,10 +24,6 @@
 # Re-copy that block after upgrading DSH, or Magpie mode silently loses the
 # shipped rows that the new version added. `pnpm run check:patch` compares the
 # two blocks and fails when they drift.
-
-- insert:
-    - id: magpie-host
-      name: '@morning-start/dsh-magpie-creator'
 
 - insert:
     - id: preset-magpie
@@ -176,7 +176,7 @@
           # Tools: `./tools` registers magpie_doctor, magpie_plugin_new,
           # magpie_plugin_check and magpie_sandbox on this preset's context.
           - id: magpie-tools
-            name: '@morning-start/dsh-magpie-creator/tools'
+            name: '@morning-start/dsh-magpie-creator'
 
           # Skills: a second filesystem provider, isolated to this package's own
           # `skills/` directory. `includeDefaultRoots: false` keeps it from

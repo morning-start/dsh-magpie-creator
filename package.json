@@ -17,7 +17,7 @@
   },
   "exports": {
     ".": "./index.js",
-    "./tools": "./tools/index.js",
+    "./tools": "./index.js",
     "./lib/*": "./lib/*",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
@@ -44,7 +44,6 @@
   "files": [
     "index.js",
     "lib",
-    "tools",
     "skills",
     "templates",
     "scripts",

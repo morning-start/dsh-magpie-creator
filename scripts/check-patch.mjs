@@ -28,11 +28,16 @@ const patch = readFileSync(patchPath, 'utf8')
 
 const problems = []
 const row = (id) => new RegExp(`^[ \\t]*- id: ${id}[ \\t]*$`, 'm').test(patch)
-for (const id of ['magpie-host', 'preset-magpie', 'magpie-tools', 'magpie-skills']) {
+for (const id of ['preset-magpie', 'magpie-tools', 'magpie-skills']) {
   if (!row(id)) problems.push(`the patch has no row ${id}`)
 }
+// The bundle must load in Magpie mode only. A Host-level row is activated in
+// every mode, so its absence is the property being checked, not an oversight.
+if (row('magpie-host')) {
+  problems.push('the patch has a Host-level row: it would load in every mode; mount everything inside preset-magpie instead')
+}
 if (!/^[ \t]*id:[ \t]*magpie[ \t]*$/m.test(patch)) problems.push('preset-magpie declares no preset id')
-if (!/name:\s*'@morning-start\/dsh-magpie-creator\/tools'/.test(patch)) problems.push('magpie-tools does not mount @morning-start/dsh-magpie-creator/tools')
+if (!/name:\s*'@morning-start\/dsh-magpie-creator'/.test(patch)) problems.push('magpie-tools does not mount @morning-start/dsh-magpie-creator')
 if (!/providerName:\s*magpie/.test(patch)) problems.push('the skills row is not isolated to the magpie provider')
 
 // The header comment mentions both markers, so the block is between the last

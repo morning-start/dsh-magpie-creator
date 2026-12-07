@@ -31,12 +31,14 @@ if (pkg) {
   for (const file of ['index.js', 'cordis.patch.yml', 'icon.svg', 'README.md', 'locale/en.json', 'locale/zh.json']) {
     if (!existsSync(join(root, file))) fail(`${file} is missing`)
   }
-  for (const entry of ['index.js', 'tools/index.js']) {
+  for (const entry of ['index.js']) {
     if (!existsSync(join(root, entry))) fail(`${entry} is missing`)
   }
   if (!Array.isArray(pkg.files) || !pkg.files.includes('templates')) fail('package.json files must ship templates/')
   else ok('the package ships its templates')
-  if (pkg.exports?.['./tools'] !== './tools/index.js') fail('package.json must export ./tools')
+  if (pkg.exports?.['.'] !== './index.js') fail('package.json must export . as ./index.js')
+  else ok('the single entry is exported')
+  if (pkg.exports?.['./tools'] !== './index.js') fail('package.json must keep ./tools pointing at the same entry')
   else ok('the tools entry is exported')
 }
 
@@ -53,7 +55,7 @@ if (skills.stderr) process.stderr.write(skills.stderr)
 if (skills.status !== 0) problems.push('a skill is malformed')
 
 // 4. the modules load
-for (const entry of ['index.js', 'tools/index.js', 'lib/index.mjs']) {
+for (const entry of ['index.js', 'lib/index.mjs']) {
   const check = spawnSync(process.execPath, ['--check', join(root, entry)], { encoding: 'utf8' })
   if (check.status !== 0) fail(`${entry}: ${check.stderr.split('\n')[0]}`)
   else ok(`${entry} parses`)

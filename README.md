@@ -122,7 +122,7 @@ node scripts/release.mjs ./my-plugin        # 发版前检查 + registry 条目 
 | 运行命令 | `lib/magpie.mjs` 起 magpie 进程 | `magpie_doctor`、`magpie_sandbox`、`scripts/*` 都要调 magpie 命令行 |
 | 建仓库 | `lib/repo.mjs` 调 `gh` 和 `git` | `repo-handler` 建仓库或更新已有仓库：公开、`magpie-plugin` topic、`repository` 指向 |
 | 读环境变量 | `lib/magpie.mjs`、`lib/doctor.mjs` | 找 `MAGPIE`、`PATH`、`XDG_*`、`HOME` |
-| 写文件 | `lib/scaffold.mjs`、`lib/sandbox.mjs`、`lib/repo.mjs`、`tools/index.js` | 生成插件包、建沙箱目录、改 `package.json` 的 `repository` |
+| 写文件 | `lib/scaffold.mjs`、`lib/sandbox.mjs`、`lib/repo.mjs`、`index.js` | 生成插件包、建沙箱目录、改 `package.json` 的 `repository` |
 | 联网 | 只在 `templates/provider/` 的模板代码里 | 模板是给人看的示例，插件运行时不代发请求 |
 
 它**不**做这些：不往用户的 magpie 里装东西（那是用户自己点「安装」或自己跑 `magpie plugin add`）、不登录、不改 profile 的 `package.json`、不发任何遥测。
@@ -134,7 +134,7 @@ node scripts/release.mjs ./my-plugin        # 发版前检查 + registry 条目 
 ```
 index.js              Host 行（今天只占位，注册任何东西都在 ctx.effect 里）
 cordis.patch.yml      bundle patch：一个 Host 行 + 一个 magpie 预设
-tools/index.js        7 个工具，只挂进 magpie 预设
+index.js              7 个工具，只挂进 magpie 预设
 lib/                  magpie 定位、包检查、加载检查、脚手架、沙箱、registry、doctor
 skills/               9 个 skill，只在这个包的 provider 下可见
 templates/            7 种插件的模板
