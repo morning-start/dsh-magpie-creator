@@ -23,6 +23,7 @@ lib/                  magpie 定位、包检查、加载检查、脚手架、沙
 skills/               9 个 skill，各自一个目录一个 SKILL.md
 templates/            7 种 magpie 插件的最小实现，带测试；`_release/` 是共用的发版工作流
 scripts/              13 个命令行入口，和工具共用 lib/
+errors/               已知错误卡片（六字段 + 系统原文），见 errors/README.md
 test/                 167 个测试（node --test）
 docs/                 实现说明与验证记录
 market.json           商店卡片元数据
@@ -30,13 +31,30 @@ checks.json           本仓库自己的检查规则（dsh_project_check）
 .github/workflows/    check.yml（push/PR）、publish.yml（tag）
 ```
 
+## 内容归属：先问「这是哪一类」
+
+写东西之前先确定它属于哪一类，放错目录比写错内容更难发现。
+
+| 你手上的东西 | 放哪儿 | 判据 |
+|---|---|---|
+| **错误 / 踩过的坑** | `errors/` | 回答「做错了什么」。**必须能写出 `matches`（系统原文，英文）** |
+| **流程 / 规范 / 约定** | `AGENTS.md` 或 `docs/` | 回答「应该怎么做」。没有故障现象 |
+| **某个角色该怎么想** | `skills/<name>/SKILL.md` | 是判断，不是机械步骤 |
+| **可判定的规则** | `checks.json` | 能扫源码或文件给出 pass/fail |
+| **一个工具** | `lib/<domain>.mjs` + `index.js` 注册 | 有明确输入输出，确定性 |
+
+**判据一句话**：能不能写出 `matches`（系统报错原文）？能 → `errors/`；不能但它是「应该怎么做」→ `AGENTS.md` / `docs/`。
+
+`errors/` 里的卡片由 `checks.json` 的 `errors-cards` 规则守着：`id` 必须等于文件名，`matches` 里写中文会被判成「描述而不是原文」。
+
 ## 开发循环
 
 1. 改代码。逻辑在 `lib/`，工具入参在 `index.js`，命令行入口在 `scripts/`。
 2. 跑 `node scripts/check-project.mjs .`：manifest、patch 对齐、技能格式、语法、隐私扫描、167 个测试，一次跑完。必须全绿。
-3. `dsh_plugin_check`（0 fail）和 `dsh_project_check`（`checks.json` 0 fail）也过一遍。
-4. 动到发布面（`package.json` 的 `files`、入口、依赖）时，再跑 `dsh_plugin_release check` → `pack` → `rehearse`，确认打出来的包能在沙箱里装上、组合出来。
+3. `dsh_plugin_check`（看 fail 和 warn）和 `dsh_project_check`（`checks.json`）也过一遍。**`dsh_project_check` 输出里出现 `threw:` 就当 fail 处理**——那是规则本身出错，不是「没发现问题」。
+4. 动到发布面（`package.json` 的 `files`、入口、依赖）时：`dsh_plugin_release check` → `pack` → `rehearse`，或者等价的 `node scripts/release.mjs pack .`，确认打出来的包能装上、组合出来。
 5. 新增工具 / skill / 模板时，这些地方要一起改：`index.js`（注册）、`locale/en.json` + `locale/zh.json`（键要对称）、`checks.json`（skill 的 frontmatter 规则）、`README.md` 的工具 / 技能表、模板列表。
+6. 踩了新坑就在 `errors/` 写一张卡片，不要只在 commit message 里提一句。
 
 ## 硬约束
 
@@ -62,10 +80,18 @@ node scripts/check-project.mjs .            # 上面这些 + patch、技能、�
 
 版本号：修 bug / 文案 → patch；加工具、skill、模板 → minor；破坏已有的工具入参或预设结构 → major。
 
-发版就是一个 tag（改动先提交，工作树要干净，`npm version` 才肯跑）：
+发版就是一个 tag。改版本号有两种写法，都不能跳过「提交」这一步（工作树要干净，`npm version` 才肯跑）：
 
 ```sh
-npm version patch          # 提版本、提交、打 tag v0.1.1
+node scripts/release.mjs version . patch   # 只改 package.json 的 version，不提交、不打 tag
+git add package.json && git commit -m "chore(release): 0.6.1"
+git tag v0.6.1 && git push origin HEAD && git push origin v0.6.1
+```
+
+或者一步到位用 `npm version patch`（它会提交并打 tag），再 `git push --follow-tags`。
+
+```sh
+npm version patch          # 提版本、提交、打 tag
 git push --follow-tags     # 推 main 和 tag
 ```
 

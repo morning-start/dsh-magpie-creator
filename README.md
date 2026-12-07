@@ -111,6 +111,8 @@ node scripts/try.mjs ./my-plugin            # 检查 + 沙箱 + 安装 + 列出�
 node scripts/accept-plugin.mjs ./my-plugin  # 沙箱里真装一次，读 magpie 说它加载到了什么
 node scripts/check-privacy.mjs . --all      # 扫一遍：有没有把开发者自己的路径/邮箱/密钥带出去
 node scripts/release.mjs ./my-plugin        # 发版前检查 + registry 条目 + 发布命令
+node scripts/release.mjs version . patch    # 只改 package.json 的 version（不提交、不打 tag）
+node scripts/release.mjs pack . --out ./tmp # 打出 tarball，列出真正进包的文件；入口没进包会失败
 ```
 
 ## 能力范围（装之前先看）

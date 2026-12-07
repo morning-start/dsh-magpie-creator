@@ -47,6 +47,7 @@
     "skills",
     "templates",
     "scripts",
+    "errors",
     "cordis.patch.yml",
     "locale/*.json",
     "docs",

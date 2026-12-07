@@ -97,3 +97,84 @@ describe('what the docs say about loading', () => {
     assert.doesNotMatch(patch, /dsh-magpie-creator\/tools'/)
   })
 })
+
+// `errors/` is where a pitfall goes instead of a commit message: the card answers
+// "is this my problem" in seconds. That only works if every card carries the six
+// fields, which is exactly what `checks.json`'s `errors-cards` rule enforces --
+// so these tests guard the *directory*, not the rule engine.
+describe('the errors/ cards', () => {
+  const cardFiles = readdirSync(join(root, 'errors'))
+    .filter((name) => name.endsWith('.md') && name !== 'README.md')
+
+  const frontmatter = (text) => {
+    const match = /^---\n([\s\S]*?)\n---/.exec(text)
+    return match === null ? undefined : match[1]
+  }
+  const field = (front, key) => {
+    const match = new RegExp(`^${key}:\\s*(.*)$`, 'm').exec(front)
+    return match === null ? undefined : match[1].trim()
+  }
+
+  test('there is at least one card', () => {
+    assert.ok(cardFiles.length > 0)
+  })
+
+  test("every card's id is its filename", () => {
+    for (const name of cardFiles) {
+      const front = frontmatter(read(`errors/${name}`))
+      assert.ok(front !== undefined, `errors/${name} has no frontmatter`)
+      assert.equal(field(front, 'id'), name.replace(/\.md$/, ''), `errors/${name}`)
+    }
+  })
+
+  test('every card carries the six fields', () => {
+    for (const name of cardFiles) {
+      const front = frontmatter(read(`errors/${name}`))
+      for (const key of ['name', 'cause', 'location', 'consequence', 'fix']) {
+        const value = field(front, key)
+        assert.ok(typeof value === 'string' && value.length > 0, `errors/${name} is missing "${key}"`)
+      }
+      assert.match(front, /^matches:\n(\s+- .+\n)+/m, `errors/${name} has no matches list`)
+    }
+  })
+
+  // A `matches` entry is what makes a card findable from the text the system
+  // actually printed. Chinese here means someone wrote a summary instead, and a
+  // summary cannot be grepped for.
+  test('matches quotes the system, not a description', () => {
+    for (const name of cardFiles) {
+      const front = frontmatter(read(`errors/${name}`))
+      const block = /^matches:\n((?:\s+- .+\n)+)/m.exec(front)
+      for (const line of block[1].split('\n').filter(Boolean)) {
+        assert.doesNotMatch(line, /[\u3400-\u9fff]/, `errors/${name}: ${line.trim()} reads like a description`)
+      }
+    }
+  })
+
+  test('every card is reachable from the directory README', () => {
+    const index = read('errors/README.md')
+    for (const name of cardFiles) {
+      assert.match(index, new RegExp(name.replace(/\./g, '\\.')), `errors/README.md does not list ${name}`)
+    }
+  })
+})
+
+// A command the docs print but the script cannot run is worse than no docs: the
+// reader concludes their machine is broken. This happened once with
+// `release.mjs version`, which was read as a directory name.
+describe('the commands the docs print', () => {
+  const commands = [
+    ['README.md', 'scripts/release.mjs version'],
+    ['AGENTS.md', 'scripts/release.mjs version'],
+    ['skills/magpie-plugin-npm/SKILL.md', 'scripts/release.mjs version'],
+    ['README.md', 'scripts/release.mjs pack'],
+  ]
+
+  test('release.mjs really has the subcommands the docs name', () => {
+    const source = read('scripts/release.mjs')
+    for (const [file, command] of commands) {
+      assert.match(read(file), new RegExp(command.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `${file} should print ${command}`)
+    }
+    assert.match(source, /SUBCOMMANDS = new Set\(\['version', 'pack'\]\)/)
+  })
+})

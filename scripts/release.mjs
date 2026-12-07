@@ -1,21 +1,121 @@
 #!/usr/bin/env node
 // Prepare a magpie plugin package for release.
 //
-//   node scripts/release.mjs <plugin dir> [--summary-zh <line>]
+//   node scripts/release.mjs <plugin dir> [--summary-zh <line>]   report (default)
+//   node scripts/release.mjs version <plugin dir> [patch|minor|major|<x.y.z>]
+//   node scripts/release.mjs pack <plugin dir> [--out <dir>]
 //
-// Checks the package, then prints what a release needs: the version, the files
-// npm ships, a registry.json entry that passes magpie's own reader, and the
-// commands. Writes nothing.
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+// The bare form checks the package and prints what a release needs: the version,
+// the files npm ships, a registry.json entry that passes magpie's own reader, and
+// the commands. Writes nothing.
+//
+// `version` is the only subcommand that writes, and it only touches the one field
+// it names: bumping the version is a decision, so it is deliberately separate
+// from the report. It does not commit or tag -- that stays the author's call,
+// and the tag is what publishes.
+//
+// `pack` runs `npm pack` and lists what actually landed in the tarball, which is
+// the only proof that `files` ships what the README claims.
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { spawnSync } from 'node:child_process'
 import { checkPackage, isDshBundle, summarize } from '../lib/check.mjs'
 import { registryEntry, registryProblems } from '../lib/registry.mjs'
 import { scanPrivacy } from '../lib/privacy.mjs'
 
 const argv = process.argv.slice(2)
+const SUBCOMMANDS = new Set(['version', 'pack'])
+const subcommand = SUBCOMMANDS.has(argv[0]) ? argv.shift() : undefined
 const dir = resolve(argv.find((arg) => !arg.startsWith('--')) ?? '.')
 const zhIndex = argv.indexOf('--summary-zh')
 const summaryZh = zhIndex >= 0 ? argv[zhIndex + 1] : (process.env.MAGPIE_SUMMARY_ZH ?? '')
+
+const readPkg = (root) => JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+const writePkg = (root, pkg) => writeFileSync(join(root, 'package.json'), `${JSON.stringify(pkg, null, 2)}\n`)
+
+/** A version is either an explicit x.y.z or one of the three bump words. */
+function nextVersion(current, part) {
+  if (part === undefined) return undefined
+  if (/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(part)) return part
+  const bump = /^(patch|minor|major)$/.exec(part)
+  if (bump === null) return undefined
+  const match = /^(\d+)\.(\d+)\.(\d+)/.exec(current)
+  if (match === null) return undefined
+  const [major, minor, patch] = match.slice(1).map(Number)
+  if (bump[1] === 'major') return `${major + 1}.0.0`
+  if (bump[1] === 'minor') return `${major}.${minor + 1}.0`
+  return `${major}.${minor}.${patch + 1}`
+}
+
+if (subcommand === 'version') {
+  if (!existsSync(join(dir, 'package.json'))) {
+    console.error(`${dir} has no package.json`)
+    process.exit(1)
+  }
+  const pkg = readPkg(dir)
+  const part = argv.find((arg) => !arg.startsWith('--') && arg !== dir && resolve(arg) !== dir)
+  const next = nextVersion(pkg.version, part)
+  if (next === undefined) {
+    console.error(`usage: node scripts/release.mjs version <dir> [patch|minor|major|x.y.z]`)
+    console.error(`  current version is ${pkg.version}`)
+    process.exit(1)
+  }
+  pkg.version = next
+  writePkg(dir, pkg)
+  console.log(`${pkg.name}: ${next}`)
+  console.log('')
+  console.log('next:')
+  console.log(`  git add package.json && git commit -m "chore(release): ${next}"`)
+  console.log(`  git tag v${next} && git push origin HEAD && git push origin v${next}`)
+  console.log('  (the tag is what publishes; nothing else to run)')
+  process.exit(0)
+}
+
+if (subcommand === 'pack') {
+  const outIndex = argv.indexOf('--out')
+  const outDir = outIndex >= 0 ? resolve(argv[outIndex + 1]) : join(dir, 'tmp', 'release')
+  mkdirSync(outDir, { recursive: true })
+  // `--json` so the file list comes from npm, not from reading `files` again:
+  // the point of pack is to see what npm decided, not to repeat the declaration.
+  const result = spawnSync('npm', ['pack', '--json', '--pack-destination', outDir], {
+    cwd: dir, encoding: 'utf8', shell: process.platform === 'win32',
+  })
+  if (result.status !== 0) {
+    console.error((result.stderr || result.stdout || 'npm pack failed').trim())
+    process.exit(1)
+  }
+  let report
+  try {
+    const parsed = JSON.parse(result.stdout)
+    // npm 11 keys the report by package name; older npm returns a one-element
+    // array. Read both, so a version bump of npm cannot break the release path.
+    report = Array.isArray(parsed) ? parsed[0] : Object.values(parsed)[0]
+  } catch {
+    console.error(`npm pack returned something unparsable:\n${result.stdout}`)
+    process.exit(1)
+  }
+  if (!report || !Array.isArray(report.files)) {
+    console.error(`npm pack reported no file list:\n${result.stdout.slice(0, 400)}`)
+    process.exit(1)
+  }
+  const pkg = readPkg(dir)
+  console.log(`${pkg.name}@${pkg.version}`)
+  console.log(`${report.filename} — ${report.files.length} files, ${(report.size / 1024).toFixed(1)} KiB packed, ${(report.unpackedSize / 1024).toFixed(1)} KiB unpacked`)
+  console.log('')
+  console.log('shipped:')
+  for (const file of report.files) console.log(`  ${file.path}`)
+  // A tarball that ships nothing the entry needs is a release that cannot load.
+  const entry = pkg.main ?? pkg.exports?.['.']
+  const entryPath = typeof entry === 'string' ? entry.replace(/^\.\//, '') : undefined
+  if (entryPath && !report.files.some((file) => file.path === entryPath)) {
+    console.error('')
+    console.error(`✗ ${entryPath} is the entry but is not in the tarball`)
+    process.exit(1)
+  }
+  console.log('')
+  console.log(`tarball: ${join(outDir, report.filename)}`)
+  process.exit(0)
+}
 
 // A release is permanent, so what ships is scanned before anything else: a
 // home path, an email or a token in a published package cannot be recalled.

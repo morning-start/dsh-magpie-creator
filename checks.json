@@ -177,9 +177,14 @@
       "level": "warn"
     },
     {
-      "id": "tools-log-nothing",
+      "id": "errors-cards",
+      "type": "errors-card"
+    },
+    {
+      "id": "entry-logs-nothing",
       "type": "no-console",
-      "root": "tools",
+      "root": ".",
+      "layers": ["index.js"],
       "level": "warn"
     }
   ]

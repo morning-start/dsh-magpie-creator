@@ -109,3 +109,75 @@ describe('a magpie plugin', () => {
     assert.match(output, /"package": "@magpie-community\/tools-demo"/)
   })
 })
+
+/** Run a subcommand and return its output and exit code, never throwing. */
+function run(args) {
+  try {
+    const output = execFileSync(process.execPath, [script, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+    return { code: 0, output }
+  } catch (error) {
+    return { code: error.status ?? 1, output: `${error.stdout ?? ''}${error.stderr ?? ''}` }
+  }
+}
+
+// `version` exists because AGENTS.md told people to run it and the command did
+// not exist: the word was read as a directory name and the run died with ENOENT.
+describe('release.mjs version', () => {
+  const versionOf = (dir) => JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).version
+
+  test('bumps the field the author asked for', () => {
+    const dir = bundle()
+    assert.equal(run(['version', dir, 'patch']).code, 0)
+    assert.equal(versionOf(dir), '1.2.4')
+    assert.equal(run(['version', dir, 'minor']).code, 0)
+    assert.equal(versionOf(dir), '1.3.0')
+    assert.equal(run(['version', dir, 'major']).code, 0)
+    assert.equal(versionOf(dir), '2.0.0')
+  })
+
+  test('accepts an explicit version', () => {
+    const dir = bundle()
+    assert.equal(run(['version', dir, '3.1.4']).code, 0)
+    assert.equal(versionOf(dir), '3.1.4')
+  })
+
+  test('refuses an unknown part and changes nothing', () => {
+    const dir = bundle()
+    const { code, output } = run(['version', dir, 'bogus'])
+    assert.equal(code, 1)
+    assert.match(output, /usage: node scripts\/release\.mjs version/)
+    assert.equal(versionOf(dir), '1.2.3')
+  })
+
+  test('does not commit or tag', () => {
+    const dir = bundle()
+    const { output } = run(['version', dir, 'patch'])
+    assert.match(output, /git tag v1\.2\.4/)
+  })
+})
+
+// `pack` is the only proof of what npm actually puts in the tarball: `files` is
+// a declaration, and a release that ships no entry cannot load.
+describe('release.mjs pack', () => {
+  test('lists what the tarball carries', () => {
+    const dir = bundle()
+    const out = mkdtempSync(join(tmpdir(), 'magpie-pack-'))
+    roots.push(out)
+    const { code, output } = run(['pack', dir, '--out', out])
+    assert.equal(code, 0, output)
+    assert.match(output, /index\.js/)
+    assert.match(output, /\.tgz — \d+ files/)
+  })
+
+  test('fails when the entry is not in the tarball', () => {
+    const dir = bundle({ 'index.js': 'export function apply(ctx) { void ctx }\n' })
+    const manifestPath = join(dir, 'package.json')
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+    writeFileSync(manifestPath, JSON.stringify({ ...manifest, files: ['locale/*.json'] }, null, 2), 'utf8')
+    const out = mkdtempSync(join(tmpdir(), 'magpie-pack-'))
+    roots.push(out)
+    const { code, output } = run(['pack', dir, '--out', out])
+    assert.equal(code, 1, output)
+    assert.match(output, /index\.js is the entry but is not in the tarball/)
+  })
+})

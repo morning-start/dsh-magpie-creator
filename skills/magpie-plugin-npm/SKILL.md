@@ -133,10 +133,13 @@ curl -s -X POST "https://registry.npmjs.org/<pkg>/trust" \
 ## 五、日常发版：tag → CI → OIDC
 
 ```bash
-node scripts/release.mjs version . patch    # 只改 package.json
+node scripts/release.mjs version . patch        # 只改 package.json 的 version
+node scripts/release.mjs pack . --out ./tmp     # 打出 tarball，并列出真正进包的文件
 git add package.json && git commit -m "chore(release): X.Y.Z"
 git tag vX.Y.Z && git push origin HEAD && git push origin vX.Y.Z
 ```
+
+`version` 只改那一个字段，**不提交、不打 tag**——打不打 tag 是人的决定，而 tag 才是发布的触发器。`pack` 用 `npm pack --json` 读 npm 自己的判定，不信 `package.json` 的 `files`：入口文件没进 tarball 时它直接失败，因为那种包就算发出去也加载不了。
 
 之后什么都不用跑。判断成功看 registry，不看 CI 的绿勾：
 

@@ -35,6 +35,9 @@ pnpm-debug.log*
 
 # DSH local config and artefacts
 .dsh/
+# dsh_sandbox / dsh_plugin_release keep their index here; the data lives in the
+# system temp directory, and the index is machine-local.
+.dsh-sandbox.json
 
 # Temporary files
 *.tmp
