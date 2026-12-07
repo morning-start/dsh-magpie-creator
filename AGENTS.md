@@ -23,7 +23,7 @@ lib/                  magpie 定位、包检查、加载检查、脚手架、沙
 skills/               9 个 skill，各自一个目录一个 SKILL.md
 templates/            7 种 magpie 插件的最小实现，带测试；`_release/` 是共用的发版工作流
 scripts/              13 个命令行入口，和工具共用 lib/
-test/                 159 个测试（node --test）
+test/                 167 个测试（node --test）
 docs/                 实现说明与验证记录
 market.json           商店卡片元数据
 checks.json           本仓库自己的检查规则（dsh_project_check）
@@ -33,7 +33,7 @@ checks.json           本仓库自己的检查规则（dsh_project_check）
 ## 开发循环
 
 1. 改代码。逻辑在 `lib/`，工具入参在 `index.js`，命令行入口在 `scripts/`。
-2. 跑 `node scripts/check-project.mjs .`：manifest、patch 对齐、技能格式、语法、隐私扫描、159 个测试，一次跑完。必须全绿。
+2. 跑 `node scripts/check-project.mjs .`：manifest、patch 对齐、技能格式、语法、隐私扫描、167 个测试，一次跑完。必须全绿。
 3. `dsh_plugin_check`（0 fail）和 `dsh_project_check`（`checks.json` 0 fail）也过一遍。
 4. 动到发布面（`package.json` 的 `files`、入口、依赖）时，再跑 `dsh_plugin_release check` → `pack` → `rehearse`，确认打出来的包能在沙箱里装上、组合出来。
 5. 新增工具 / skill / 模板时，这些地方要一起改：`index.js`（注册）、`locale/en.json` + `locale/zh.json`（键要对称）、`checks.json`（skill 的 frontmatter 规则）、`README.md` 的工具 / 技能表、模板列表。
@@ -86,7 +86,7 @@ dsh plugin --profile <profile> add @morning-start/dsh-magpie-creator@<版本>
 
 ## 发布前清单
 
-- [ ] `node scripts/check-project.mjs .` 全绿（159 个测试）
+- [ ] `node scripts/check-project.mjs .` 全绿（167 个测试）
 - [ ] `dsh_plugin_check` 0 fail
 - [ ] `dsh_project_check` 0 fail
 - [ ] `dsh_plugin_release check` 和 `rehearse` 通过

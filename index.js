@@ -5,9 +5,10 @@
  * (`preset-magpie`) and nowhere else: there is no Host-level row, so no other
  * preset composes anything from this package.
  *
- * Seven tools, read-only except `magpie_plugin_new` (writes a new package
- * folder), `magpie_sandbox` (touches only its own sandbox folder) and
- * `magpie_registry_entry` (writes nothing; it returns and checks an entry):
+ * Seven tools. Only two touch the disk: `magpie_plugin_new` writes a new package
+ * folder, and `magpie_sandbox` touches only its own sandbox folder. The rest are
+ * read-only, `magpie_registry_entry` included — it returns and checks an entry
+ * without writing it anywhere:
  *
  *   magpie_doctor          what is on this machine, and what an author needs
  *   magpie_plugin_new      scaffold a plugin package from a template

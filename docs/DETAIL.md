@@ -358,6 +358,36 @@ provenance, and opens a GitHub release. For a package without it, publishing to
 npm, adding the topic, and opening the `registry.json` PR remain the user's own
 clicks.
 
+## What loads where
+
+The patch has exactly one row: `preset-magpie`. There is no Host-level row, and
+that is deliberate.
+
+A Host-level row is activated in every mode. This bundle is for Magpie mode
+only, so a Host row would put a row into the Host of standard, PTC and minimal
+too — even though the row registered nothing, it should not have been there. It
+was removed. The bundle is still recognised as installed through
+`dsh.bundle.patch` in `package.json`; that field, not a patch row, is what the
+Plugin Manager reads.
+
+Everything this package ships is mounted inside `preset-magpie`:
+
+| Row | Mounts |
+|---|---|
+| `magpie-tools` | `@morning-start/dsh-magpie-creator` — the seven tools, from `index.js` |
+| `magpie-skills` | this package's `skills/`, through a second skill-filesystem provider |
+
+`index.js` is the single entry: `exports["."]` and `exports["./tools"]` both
+point at it, so `@morning-start/dsh-magpie-creator/tools` still resolves for
+anyone importing it that way.
+
+`scripts/check-patch.mjs` asserts the absence rather than merely not checking
+for it: a Host-level row fails the check, so nobody adds one back by accident.
+
+Verified in an isolated profile with its own `DSH_HOME`: the bundle installs,
+`preset-magpie` composes, and after excluding the bundle's own separator
+comment, no line outside `preset-magpie` names this package.
+
 ## The preset copy
 
 `cordis.patch.yml` restates the whole Creator-mode plugin list, because patches
@@ -395,7 +425,9 @@ export function apply(ctx) { ctx.tools.register(…) }
 ```
 
 `test/tools.test.mjs` asserts both, so the same mistake fails the suite instead
-of disappearing into a picker.
+of disappearing into a picker. Both live in the package's `index.js`, which is
+now the single entry (there used to be a separate `tools/index.js` next to a
+placeholder Host row; both are gone — see "What loads where" below).
 
 **To check a preset really works**, read `agentPresets/list` and require no
 `broken` on the row — not the composed config, which cannot see activation:

@@ -120,7 +120,7 @@ node scripts/release.mjs ./my-plugin        # 发版前检查 + registry 条目 
 | 能力 | 在哪 | 为什么 |
 |---|---|---|
 | 运行命令 | `lib/magpie.mjs` 起 magpie 进程 | `magpie_doctor`、`magpie_sandbox`、`scripts/*` 都要调 magpie 命令行 |
-| 建仓库 | `lib/repo.mjs` 调 `gh` 和 `git` | `repo-handler` 建仓库或更新已有仓库：公开、`magpie-plugin` topic、`repository` 指向 |
+| 建仓库 | `lib/repo.mjs` 调 `gh` 和 `git` | `repo-handler` 建仓库或更新已有仓库：公开、`magpie-plugin` topic、`repository` 指向（这个 topic 加给**你开发中的 magpie 插件仓库**，不是本包自己的） |
 | 读环境变量 | `lib/magpie.mjs`、`lib/doctor.mjs` | 找 `MAGPIE`、`PATH`、`XDG_*`、`HOME` |
 | 写文件 | `lib/scaffold.mjs`、`lib/sandbox.mjs`、`lib/repo.mjs`、`index.js` | 生成插件包、建沙箱目录、改 `package.json` 的 `repository` |
 | 联网 | 只在 `templates/provider/` 的模板代码里 | 模板是给人看的示例，插件运行时不代发请求 |
@@ -132,18 +132,19 @@ node scripts/release.mjs ./my-plugin        # 发版前检查 + registry 条目 
 ## 这个包的结构
 
 ```
-index.js              Host 行（今天只占位，注册任何东西都在 ctx.effect 里）
-cordis.patch.yml      bundle patch：一个 Host 行 + 一个 magpie 预设
-index.js              7 个工具，只挂进 magpie 预设
+index.js              7 个工具，唯一入口；只挂进 magpie 预设，没有 Host 行
+cordis.patch.yml      bundle patch：只有 magpie 预设一行
 lib/                  magpie 定位、包检查、加载检查、脚手架、沙箱、registry、doctor
 skills/               9 个 skill，只在这个包的 provider 下可见
 templates/            7 种插件的模板
 scripts/              命令行入口，和工具共用 lib/
-test/                 159 个测试
+test/                 167 个测试
 docs/                 更长的说明
 ```
 
-预设是**新建**的，不覆写 DSH 自带的任何一个：标准、PTC、极简、创造模式都不受影响。`scripts/check-patch.mjs` 保证「从 DSH 复制过来的那一段」和 DSH 实际的一致，DSH 升级后能立刻发现漂移。
+这个包**只有预设行，没有 Host 行**。Host 级行会在每个模式下激活，而它只属于 Magpie 模式；装上它，标准、PTC、极简模式的 Host 里都不会多出任何东西。bundle 的识别靠 `package.json` 的 `dsh.bundle.patch`，不靠 patch 里有行。
+
+预设是**新建**的，不覆写 DSH 自带的任何一个：标准、PTC、极简、创造模式都不受影响。`scripts/check-patch.mjs` 保证「从 DSH 复制过来的那一段」和 DSH 实际的一致，DSH 升级后能立刻发现漂移；它也断言**不存在** Host 级行，防止有人加回去。
 
 ## 已验证什么
 

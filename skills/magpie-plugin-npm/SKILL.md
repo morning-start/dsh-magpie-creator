@@ -1,11 +1,11 @@
 ---
 name: magpie-plugin-npm
-description: 把 magpie 插件发到 npm 上，以及发完之后账号那一侧怎么管：第一次发布怎么本地引导（scoped 包名、--access public、--provenance=false）、Trusted Publisher 怎么配/查/撤销（每包一份、2FA 只能真人、非 TTY 拿不到链接怎么办）、tag → CI → OIDC 的日常发版、`latest` 与预发布 dist-tag、发错了怎么 deprecate 而不是 unpublish，以及 E403 / EUSAGE provenance / EOTP / 0.0.0-stage / 404 / 版本端点 200 但根文档 404 这些报错的真实含义。当你要「发版」「配 trusted publisher」「npm 上版本不对」「dist-tag 指错了」「撤销信任」「deprecate」「首次发布」「npm 报 403/404/需要 2FA」时用。它只管 registry 那一侧；改版本号、打包、沙盒演练走 `magpie_plugin_release` / `scripts/release.mjs`，不在这个技能里。
+description: 把 magpie 插件发到 npm 上，以及发完之后账号那一侧怎么管：第一次发布怎么本地引导（scoped 包名、--access public、--provenance=false）、Trusted Publisher 怎么配/查/撤销（每包一份、2FA 只能真人、非 TTY 拿不到链接怎么办）、tag → CI → OIDC 的日常发版、`latest` 与预发布 dist-tag、发错了怎么 deprecate 而不是 unpublish，以及 E403 / EUSAGE provenance / EOTP / 0.0.0-stage / 404 / 版本端点 200 但根文档 404 这些报错的真实含义。当你要「发版」「配 trusted publisher」「npm 上版本不对」「dist-tag 指错了」「撤销信任」「deprecate」「首次发布」「npm 报 403/404/需要 2FA」时用。它只管 registry 那一侧；改版本号、就绪检查、打包走 `scripts/release.mjs`，沙盒演练走 `magpie_sandbox`，都不在这个技能里。
 ---
 
 # magpie 插件发到 npm
 
-工具（`magpie_plugin_release` / `scripts/release.mjs`）管到「改版本、就绪检查、打包、演练」为止。**再往上是账号与 registry 的事**：信任关系、凭据、名字、标签、弃用、对账——这个技能管这一段。
+`scripts/release.mjs` 管到「就绪检查、打包、发布命令」为止。**再往上是账号与 registry 的事**：信任关系、凭据、名字、标签、弃用、对账——这个技能管这一段。
 
 下面每条判据都是真实跑出来的，不是文档转述。
 

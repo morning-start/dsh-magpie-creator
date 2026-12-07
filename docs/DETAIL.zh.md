@@ -166,7 +166,26 @@
 - **社区**：贡献到 `magpie-community/plugins`，放 `packages/<name>`，包名 `@magpie-community/opencode-<name>-auth` / `middleware-<name>` / `tools-<name>` / `page-<name>` / `agent-<name>`，除非确实需要不要有运行时依赖；改版本号推到 `main` 就发布，这些包在每个 magpie 里自动更新。
 - **推荐列表**：`registry.json` 每六小时拉一次、内置一份副本；`MAGPIE_PLUGIN_MARKET=<url>` 换一份列表用来**检查自己的条目**，设 `off` 只用内置副本。
 
-这些是 magpie 的规则，不是我们的；`magpie_plugin_release` 里能自动化的只有前两步（npm 与 `registry.json` 条目），`magpie://` 链接和 GitHub topic 是用户要在自己那边点的。模板生成的包自带 `.github/workflows/publish.yml`，所以 npm 那一步就是一个 tag：改 `version`、提交、`git tag v<版本>`、`git push --follow-tags`——工作流核对 tag 与 manifest、跑 `bun test`、带 provenance 发布，再开 GitHub Release。没有这个文件的老包，npm、topic 和 `registry.json` 的 PR 还是用户自己点。
+这些是 magpie 的规则，不是我们的；能自动化的只有前两步（npm 与 `registry.json` 条目，走 `node scripts/release.mjs <包目录>` 与 `magpie_registry_entry`），`magpie://` 链接和 GitHub topic 是用户要在自己那边点的。模板生成的包自带 `.github/workflows/publish.yml`，所以 npm 那一步就是一个 tag：改 `version`、提交、`git tag v<版本>`、`git push --follow-tags`——工作流核对 tag 与 manifest、跑 `bun test`、带 provenance 发布，再开 GitHub Release。没有这个文件的老包，npm、topic 和 `registry.json` 的 PR 还是用户自己点。
+
+## 在哪加载
+
+patch 里**只有一行**：`preset-magpie`。没有 Host 级行，这是有意的。
+
+Host 级行会在每个模式下激活。这个包只属于 Magpie 模式，所以加上它就会往标准、PTC、极简模式的 Host 里也塞一行——哪怕那行什么都不注册，也不该在那儿。已经删掉。bundle 是否被识别成「已安装」看 `package.json` 的 `dsh.bundle.patch`，不看 patch 里有没有行。
+
+这个包提供的东西全部挂在 `preset-magpie` 内部：
+
+| 行 | 挂什么 |
+|---|---|
+| `magpie-tools` | `@morning-start/dsh-magpie-creator`——7 个工具，来自 `index.js` |
+| `magpie-skills` | 本包的 `skills/`，走第二个 skill-filesystem provider |
+
+`index.js` 是唯一入口：`exports["."]` 和 `exports["./tools"]` 都指向它，所以外部按 `@morning-start/dsh-magpie-creator/tools` import 依然能用。
+
+`scripts/check-patch.mjs` 是**主动断言不存在**，不是「不检查」：出现 Host 级行就算失败，防止有人手滑加回来。
+
+用一个独立 `DSH_HOME` 的隔离 profile 验过：包装得上，`preset-magpie` 能组合；排除 bundle 自己的分隔注释后，`preset-magpie` 之外没有一行提到本包。
 
 ## 预设副本
 
