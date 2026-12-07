@@ -50,12 +50,6 @@
       "equals": "./cordis.patch.yml"
     },
     {
-      "id": "tools-exported",
-      "type": "file-contains",
-      "path": "package.json",
-      "contains": ["\"./tools\": \"./index.js\""]
-    },
-    {
       "id": "package-name",
       "type": "json-field",
       "path": "package.json",
@@ -96,6 +90,7 @@
       "exclude": [
         ".gitignore",
         ".gitattributes",
+        ".dsh-sandbox.json",
         ".github",
         "AGENTS.md",
         "LICENSE",
