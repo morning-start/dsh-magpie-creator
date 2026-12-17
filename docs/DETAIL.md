@@ -392,7 +392,7 @@ comment, no line outside `preset-magpie` names this package.
 
 `cordis.patch.yml` restates the whole Creator-mode plugin list, because patches
 never deep-merge and a preset's `plugins` array is replaced rather than
-extended. That copy is at DSH 0.2.2-rc.5. `scripts/check-patch.mjs` compares it
+extended. That copy is at DSH 0.3.0-rc.3. `scripts/check-patch.mjs` compares it
 against the installed `@deepseek-ai/dsh-web-app/presets/cordis.patch.yml` and
 fails when DSH has rows the copy lacks — otherwise Magpie mode would silently
 lose them on upgrade.

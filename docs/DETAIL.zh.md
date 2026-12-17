@@ -189,7 +189,7 @@ Host 级行会在每个模式下激活。这个包只属于 Magpie 模式，所�
 
 ## 预设副本
 
-`cordis.patch.yml` 复述了创造模式整段插件列表，因为 patch 不做深合并，预设的 `plugins` 数组是替换而不是追加。这份副本是 DSH 0.2.2-rc.5 的。`scripts/check-patch.mjs` 拿它和已安装的 `@deepseek-ai/dsh-web-app/presets/cordis.patch.yml` 比，DSH 多了这一份没有的行就失败——否则 Magpie 模式会在升级时悄悄丢掉它们。
+`cordis.patch.yml` 复述了创造模式整段插件列表，因为 patch 不做深合并，预设的 `plugins` 数组是替换而不是追加。这份副本是 DSH 0.3.0-rc.3 的。`scripts/check-patch.mjs` 拿它和已安装的 `@deepseek-ai/dsh-web-app/presets/cordis.patch.yml` 比，DSH 多了这一份没有的行就失败——否则 Magpie 模式会在升级时悄悄丢掉它们。
 
 桌面版把 DSH 装在 `app.asar` 里，普通 `node` 读不到。把文件复制出来用 `--upstream` 传，或者设置 `DSH_WEB_APP_DIR`。
 

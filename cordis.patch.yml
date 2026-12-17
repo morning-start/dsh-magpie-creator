@@ -19,7 +19,7 @@
 # IMPORTANT — the preset below restates a whole `config`; patches never
 # deep-merge, and a preset's `plugins` list is replaced, not extended. The list
 # from `# --- shipped preset-cordis ---` to `# --- end shipped ---` is a verbatim
-# copy of `@deepseek-ai/dsh-web-app/presets/cordis.patch.yml` at DSH 0.2.2-rc.5,
+# copy of `@deepseek-ai/dsh-web-app/presets/cordis.patch.yml` at DSH 0.3.0-rc.3,
 # with only the indentation shifted (this row is an insert, not an override).
 # Re-copy that block after upgrading DSH, or Magpie mode silently loses the
 # shipped rows that the new version added. `pnpm run check:patch` compares the
@@ -60,9 +60,6 @@
             disabled: !!js process.platform !== 'win32'
           - id: tool-fs
             name: '@deepseek-ai/dsh-tool-fs'
-            config:
-              # Set true to add the apply_patch tool beside edit.
-              applyPatch: false
           - id: tool-fs-search
             name: '@deepseek-ai/dsh-tool-fs-search'
             config:
@@ -161,6 +158,8 @@
                 - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
           - id: tool-skill
             name: '@deepseek-ai/dsh-tool-skill'
+            config:
+              excludedSkills: [official-plugins, personalized-pages]
           - id: present
             name: '@deepseek-ai/dsh-tool-present'
           - id: tool-plugin-manager
